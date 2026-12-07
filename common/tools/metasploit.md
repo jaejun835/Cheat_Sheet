@@ -90,6 +90,8 @@ run
 use auxiliary/scanner/smb/smb_ms17_010
 set RHOSTS <IP>
 run
+# Host is likely VULNERABLE to MS17-010 이 뜰 경우 exploit/windows/smb/ms17_010_psexec 사용 가능
+
 
 # 정보 수집형
 use auxiliary/scanner/smb/smb_version
