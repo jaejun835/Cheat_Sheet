@@ -86,6 +86,11 @@ set user_file users.txt
 set pass_file passwords.txt
 run
 
+# SMB MS17-010 취약점 검사 - 2017년에 나온 보안 공지
+use auxiliary/scanner/smb/smb_ms17_010
+set RHOSTS <IP>
+run
+
 # 정보 수집형
 use auxiliary/scanner/smb/smb_version
 use auxiliary/scanner/portscan/tcp
