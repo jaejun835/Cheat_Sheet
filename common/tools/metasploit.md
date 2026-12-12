@@ -275,7 +275,7 @@ echo "$HOME"
 ls -l "$HOME/.msf4/modules/exploits/custom/"
 ```
 
-- `htb-student`의 홈에 복사하고 `root`로 `msfconsole`을 실행하면 서로 다른 `.msf4`를 본다.
+- 모듈을 복사한 사용자와 `msfconsole`을 실행한 사용자가 다르면 서로 다른 `.msf4` 경로를 본다.
 - 경로는 `modules/exploits/...`처럼 **모듈 종류별 디렉터리**를 포함해야 한다. `modules/` 바로 아래에 파일을 두지 않는다.
 - `reload_all` 후에도 없으면 `msfconsole`의 모듈 로드 오류를 확인한다. `.rb` 파일이라고 해서 모두 Metasploit 모듈인 것은 아니다.
 
