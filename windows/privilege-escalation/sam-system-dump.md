@@ -21,6 +21,7 @@
 ## 레지스트리에서 직접 저장
 
 ```bash
+mkdir C:\Temp
 reg save HKLM\SAM C:\Temp\sam.hive
 reg save HKLM\SYSTEM C:\Temp\system.hive
 reg save HKLM\SECURITY C:\Temp\security.hive
