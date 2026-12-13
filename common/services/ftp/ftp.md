@@ -168,10 +168,10 @@ hydra -l admin -P /usr/share/wordlists/rockyou.txt ftp://<IP>
 hydra -L users.txt -P passwords.txt ftp://<IP> -t 10
 
 # medusa
-medusa -h <IP> -u admin -P rockyou.txt -M ftp
+medusa -h <IP> -U users.txt -P rockyou.txt -M ftp -n <port>
 
 # nmap 스크립트
-nmap -p 21 --script=ftp-brute --script-args userdb=users.txt,passdb=pass.txt <IP>
+nmap -p 21 --script=ftp-brute --script-args userdb=users.txt,passdb=pass.txt <IP> 
 
 # 패스워드 스프레잉
 hydra -L users.txt -p '<비밀번호>' ftp://<IP> -t 1
