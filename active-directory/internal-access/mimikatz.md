@@ -20,9 +20,11 @@ AV/EDR에서 mimikatz.exe나 LSASS 메모리 접근을 탐지하는 경우가 �
 
 실행 위치를 먼저 구분한다. `mimikatz #`는 Mimikatz 내부 프롬프트이며, 아래의 `privilege::debug` 같은 명령은 PowerShell에 직접 입력하지 않는다.
 
+`mimikatz.exe`는 Windows 기본 설치 파일이 아니다. 아래 직접 실행 방법은 대상 Windows에 파일이 이미 있고, 관리자 권한으로 실행할 수 있을 때만 사용한다. 파일이 없다면 Mimikatz 명령은 건너뛰고 아래 **LSASS 메모리 덤프 (오프라인 파싱)** 절의 Windows 덤프 생성 → Kali 전송 → `pypykatz` 분석 순서로 진행한다. 이 방법에는 대상 Windows의 `mimikatz.exe`가 필요하지 않다. 다만 LSASS 접근에 필요한 권한이나 LSA 보호 설정은 별도로 확인해야 한다.
+
 ```powershell
 # 대상 Windows: 관리자 권한 PowerShell에서 실행
-cd C:\Tools\mimikatz\x64       # 실제 mimikatz.exe가 있는 폴더로 변경
+cd C:\Tools\mimikatz\x64       # 파일이 있을 때만; 실제 mimikatz.exe가 있는 폴더로 변경
 .\mimikatz.exe
 ```
 
