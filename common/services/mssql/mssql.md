@@ -133,8 +133,8 @@ SELECT servicename, service_account FROM sys.dm_server_services;
 -- 현재 권한으로 확인할 수 있는 데이터베이스 이름
 SELECT name FROM sys.databases;
 
--- 데이터베이스 이름과 크기 확인
-EXEC sp_databases;
+-- 데이터베이스 이름과 크기 확인 (권한에 따라 안보일 수 있음)
+EXEC sp_databases; 
 
 -- 기존 명령어: 오래된 버전과의 호환을 위한 뷰
 -- 새로 작성하는 쿼리에서는 sys.databases를 우선 사용
