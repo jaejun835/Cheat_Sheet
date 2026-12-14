@@ -153,7 +153,7 @@ ____________________________________________________________________________/
 nxc smb <IP> -u users.txt -p passwords.txt --continue-on-success
 nxc smb <IP> -u admin -p passwords.txt
 # txt 파일의 문자 인코딩 생길 경우 (UnicodeDecodeError: Could not decode password file. Make sure the file only contains UTF-8 characters.)
-nxc smb 10.129.78.83 -u <Username> \
+nxc smb <IP> -u <Username> \
   -p /usr/share/wordlists/rockyou.txt \
   --ignore-pw-decoding
 
