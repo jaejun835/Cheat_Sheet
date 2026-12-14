@@ -233,7 +233,6 @@ SELECT name FROM sys.servers WHERE is_linked = 1;
 로그인 목록은 계정의 메타데이터 조회 권한에 따라 일부만 보일 수 있다. `sys.sql_logins.password_hash`를 읽으려면 높은 서버 권한이 필요하다. 연결된 서버가 보이면 해당 서버에서 어떤 계정과 권한으로 쿼리가 실행되는지 별도로 확인한다.
 
 ---
----
 
 ## 4. SQL 내부 권한상승 — sysadmin 아니어도 sysadmin 되기
 
