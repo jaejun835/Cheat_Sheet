@@ -93,62 +93,146 @@ nxc mssql <IP> -u john -H <NTLM> -d CORP
 
 ## 3. 기본 명령어 (정찰)
 
-### shell 명령어
+SQL Server에 접속한 뒤 현재 계정과 권한을 확인하고, 데이터베이스 → 테이블 → 컬럼 → 데이터 순서로 탐색한다.
+
+아래는 SQL 쿼리이므로 `sqlcmd`, `sqsh`, `impacket-mssqlclient`, SQL Server GUI에서 사용할 수 있다. `sqlcmd` 대화형 화면에서는 쿼리를 입력한 다음 줄에 `GO`를 입력해야 실행된다. `GO`는 SQL 쿼리가 아니라 `sqlcmd`의 배치 실행 명령이다.
+
+### 현재 연결과 권한 확인
+
 ```sql
--- 버전 확인
-SELECT @@version;
+-- SQL Server 버전 확인
+SELECT @@VERSION;
 
--- 현재 사용자 / sysadmin 여부
+-- 현재 선택된 데이터베이스 확인
+SELECT DB_NAME();
+
+-- 현재 SQL Server 로그인 이름 확인
 SELECT SYSTEM_USER;
+
+-- 현재 데이터베이스에서의 사용자 이름 확인
+-- 로그인 이름과 데이터베이스 사용자 이름은 다를 수 있다
 SELECT USER_NAME();
-SELECT IS_SRVROLEMEMBER('sysadmin');    -- 1이면 sysadmin, xp_cmdshell 활성화 가능
 
--- 이 SQL 서비스가 어떤 Windows 계정으로 도는지 (도메인 계정이면 그 계정 권한으로 인증됨)
+-- 처음 접속할 때 사용한 로그인 확인
+-- EXECUTE AS로 다른 계정을 가장한 뒤에도 원래 로그인 이름을 확인할 수 있다
+SELECT ORIGINAL_LOGIN();
+
+-- 현재 로그인에 sysadmin 서버 역할이 있는지 확인: 1 = 있음, 0 = 없음
+SELECT IS_SRVROLEMEMBER('sysadmin');
+
+-- SQL Server 서비스 이름과 실행 계정 확인
+-- 서버 설정 조회 권한이 없으면 실패할 수 있다
 SELECT servicename, service_account FROM sys.dm_server_services;
+```
 
--- DB 목록 / 테이블 목록
-SELECT name FROM master.dbo.sysdatabases;
+`SYSTEM_USER`는 현재 로그인 컨텍스트를, `USER_NAME()`은 현재 데이터베이스의 사용자 이름을 보여준다. `EXECUTE AS`를 사용했다면 `ORIGINAL_LOGIN()`으로 처음 접속한 계정을 확인한다. `sys.dm_server_services` 조회에는 SQL Server 버전에 따른 서버 수준 권한이 필요하다.
+
+### 데이터베이스 목록과 선택
+
+```sql
+-- 현재 권한으로 확인할 수 있는 데이터베이스 이름
+SELECT name FROM sys.databases;
+
+-- 데이터베이스 이름과 크기 확인
 EXEC sp_databases;
-SELECT table_name FROM information_schema.tables;
 
--- 로그인 계정 목록
-SELECT name, password_hash FROM sys.sql_logins;
+-- 기존 명령어: 오래된 버전과의 호환을 위한 뷰
+-- 새로 작성하는 쿼리에서는 sys.databases를 우선 사용
+SELECT name FROM master.dbo.sysdatabases;
+
+-- 조사할 데이터베이스로 이동
+USE <DATABASE>;
+
+-- 이동했는지 확인
+SELECT DB_NAME();
+```
+
+목록에 나타나는 데이터베이스는 계정의 조회 권한에 따라 달라질 수 있다. `USE`가 실패하면 해당 데이터베이스에 접근할 권한이 있는지 확인한다.
+
+### 테이블과 컬럼 확인
+
+```sql
+-- 현재 선택된 데이터베이스에서 접근 가능한 테이블과 뷰 이름
+SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES;
+
+-- 스키마와 종류까지 함께 확인
+-- TABLE_TYPE은 BASE TABLE 또는 VIEW로 표시된다
+SELECT TABLE_SCHEMA, TABLE_NAME, TABLE_TYPE
+FROM INFORMATION_SCHEMA.TABLES;
+
+-- 실제 테이블만 확인
+SELECT TABLE_SCHEMA, TABLE_NAME
+FROM INFORMATION_SCHEMA.TABLES
+WHERE TABLE_TYPE = 'BASE TABLE';
+
+-- 특정 데이터베이스에서 테이블의 전체 이름 확인
+SELECT TABLE_CATALOG + '.' + TABLE_SCHEMA + '.' + TABLE_NAME AS full_name
+FROM <DATABASE>.INFORMATION_SCHEMA.TABLES
+WHERE TABLE_NAME = '<TABLE>';
+
+-- 조사할 테이블의 컬럼 이름과 자료형 확인
+SELECT COLUMN_NAME, DATA_TYPE
+FROM INFORMATION_SCHEMA.COLUMNS
+WHERE TABLE_SCHEMA = '<SCHEMA>'
+  AND TABLE_NAME = '<TABLE>';
+
+-- 테이블 구조를 다른 방식으로 확인
+EXEC sp_help '<SCHEMA>.<TABLE>';
+```
+
+테이블 이름만으로 조회하지 말고 `TABLE_SCHEMA`도 확인한다. 같은 이름의 테이블이 서로 다른 스키마에 존재할 수 있다.
+
+### 데이터 확인
+
+```sql
+-- 처음 10개 행을 보고 데이터 구조 확인
+SELECT TOP (10) * FROM <SCHEMA>.<TABLE>;
+
+-- 필요한 컬럼만 조회
+SELECT <COLUMN_1>, <COLUMN_2>
+FROM <SCHEMA>.<TABLE>;
+
+-- 특정 사용자의 행 조회
+-- 실제 테이블에서 확인한 컬럼 이름으로 바꿔 입력
+SELECT <PASSWORD_COLUMN>
+FROM <SCHEMA>.<TABLE>
+WHERE <USERNAME_COLUMN> = '<USER>';
+
+-- 특정 사용자의 행이 존재하는지만 확인
+SELECT CASE
+    WHEN EXISTS (
+        SELECT 1
+        FROM <SCHEMA>.<TABLE>
+        WHERE <USERNAME_COLUMN> = '<USER>'
+    )
+    THEN N'있음'
+    ELSE N'없음'
+END AS 계정존재여부;
+```
+
+`password`, `name` 같은 컬럼 이름을 미리 가정하지 않는다. 컬럼 목록을 확인한 다음 실제 이름을 쿼리에 넣는다.
+
+### 로그인, 서비스 및 연결된 서버 확인
+
+```sql
+-- SQL Server 인증으로 사용하는 로그인 이름 확인
 SELECT name FROM sys.server_principals WHERE type_desc = 'SQL_LOGIN';
 
--- Linked Server 목록 (내부망 이동 경로, 8번 참고)
+-- SQL 로그인과 Windows 로그인 등 로그인 종류 확인
+SELECT name, type_desc FROM sys.server_principals;
+
+-- SQL 로그인 해시 조회
+-- 높은 서버 권한이 필요하며, 결과는 평문 비밀번호가 아니다
+SELECT name, password_hash FROM sys.sql_logins;
+
+-- 연결된 서버 목록 확인
 EXEC sp_linkedservers;
 SELECT name FROM sys.servers WHERE is_linked = 1;
 ```
-### GUI shell 명령어
-```sql
--- 현재 테이블 전체 경로 확인
-SELECT TABLE_CATALOG + '.' + TABLE_SCHEMA + '.' + TABLE_NAME AS full_name
-FROM accounts.INFORMATION_SCHEMA.TABLES
-WHERE TABLE_NAME = '현재 테이블 이름';
 
--- SQL Server 버전 확인
-SELECT @@VERSION AS version;
+로그인 목록은 계정의 메타데이터 조회 권한에 따라 일부만 보일 수 있다. `sys.sql_logins.password_hash`를 읽으려면 높은 서버 권한이 필요하다. 연결된 서버가 보이면 해당 서버에서 어떤 계정과 권한으로 쿼리가 실행되는지 별도로 확인한다.
 
--- 현재 로그인 계정 확인
-SELECT SYSTEM_USER AS login_name;
-
--- 데이터베이스 목록 확인
-SELECT name FROM sys.databases;
-
--- 특정 테이블의 처음 10개 행 확인
-SELECT TOP (10) * FROM <테이블 전체 경로>;
-
--- 특정 계정의 비밀번호 조회
-SELECT password FROM <테이블 전체 경로> WHERE name = '계정이름';
-
--- 특정 계정의 존재 유무 확인
-SELECT CASE
-    WHEN EXISTS (SELECT 1 FROM <테이블 전체 경로> WHERE name = '계정이름')
-    THEN N'있음'
-    ELSE N'없음'
-END AS 계정존재여부;```
-
-```
+---
 ---
 
 ## 4. SQL 내부 권한상승 — sysadmin 아니어도 sysadmin 되기
