@@ -136,8 +136,7 @@ SELECT name FROM sys.databases;
 -- 데이터베이스 이름과 크기 확인 (권한에 따라 안보일 수 있음)
 EXEC sp_databases; 
 
--- 기존 명령어: 오래된 버전과의 호환을 위한 뷰
--- 새로 작성하는 쿼리에서는 sys.databases를 우선 사용
+-- 서버의 데이터베이스 이름들을 조회 (오래된 호환용 명령어)
 SELECT name FROM master.dbo.sysdatabases;
 
 -- 조사할 데이터베이스로 이동
