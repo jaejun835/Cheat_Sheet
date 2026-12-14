@@ -95,7 +95,7 @@ nxc mssql <IP> -u john -H <NTLM> -d CORP
 
 Kali의 MSSQL 클라이언트와 Windows의 SQL 쿼리 창에서 아래 SQL 문장은 동일하게 사용한다. `sqlcmd`의 대화형 화면에서는 입력한 쿼리를 실행하려면 다음 줄에 `GO`를 입력한다. `GO`는 SQL 문장이 아니라 클라이언트의 실행 명령이다.
 
-아래 명령어에서 `(데이터베이스명)`, `(테이블명)`처럼 한글이 들어간 괄호는 직접 확인한 값으로 바꿔 입력한다. SQL 문법의 괄호인 `TOP (10)` 등은 그대로 둔다.
+아래 명령어에서 `<데이터베이스명>`, `<테이블명>`처럼 꺾쇠로 표시한 부분은 직접 확인한 값으로 바꿔 입력한다. SQL 문법의 괄호인 `TOP (10)` 등은 그대로 둔다.
 
 ### 현재 접속 상태와 권한
 
@@ -140,10 +140,10 @@ EXEC sp_databases;
 SELECT name FROM master.dbo.sysdatabases;
 
 -- 특정 데이터베이스에 접근 가능한지 확인한다. 1은 가능, 0은 불가능, NULL은 존재하지 않거나 상태를 확인할 수 없음을 뜻한다.
-SELECT HAS_DBACCESS('(데이터베이스명)');
+SELECT HAS_DBACCESS('<데이터베이스명>');
 
 -- 조사할 데이터베이스로 이동한다. 접근 권한이 없으면 실패한다.
-USE (데이터베이스명);
+USE <데이터베이스명>;
 
 -- 이동한 뒤 현재 데이터베이스를 다시 확인한다.
 SELECT DB_NAME();
@@ -160,16 +160,16 @@ SELECT TABLE_SCHEMA, TABLE_NAME, TABLE_TYPE FROM INFORMATION_SCHEMA.TABLES;
 
 -- 특정 데이터베이스에서 같은 이름의 테이블을 찾아 전체 경로를 확인한다.
 SELECT TABLE_CATALOG + '.' + TABLE_SCHEMA + '.' + TABLE_NAME AS full_name
-FROM (데이터베이스명).INFORMATION_SCHEMA.TABLES
-WHERE TABLE_NAME = '(테이블명)';
+FROM <데이터베이스명>.INFORMATION_SCHEMA.TABLES
+WHERE TABLE_NAME = '<테이블명>';
 
 -- 특정 테이블의 컬럼 이름과 자료형을 확인한다.
 SELECT COLUMN_NAME, DATA_TYPE
 FROM INFORMATION_SCHEMA.COLUMNS
-WHERE TABLE_SCHEMA = '(스키마명)' AND TABLE_NAME = '(테이블명)';
+WHERE TABLE_SCHEMA = '<스키마명>' AND TABLE_NAME = '<테이블명>';
 
 -- 특정 테이블의 구조와 컬럼 정보를 확인하는 다른 방법이다.
-EXEC sp_help '(스키마명).(테이블명)';
+EXEC sp_help '<스키마명>.<테이블명>';
 ```
 
 같은 테이블 이름이 여러 스키마에 있을 수 있으므로 데이터 조회 전 `TABLE_SCHEMA`도 확인한다.
@@ -178,17 +178,17 @@ EXEC sp_help '(스키마명).(테이블명)';
 
 ```sql
 -- 특정 테이블의 처음 10개 행을 확인한다. 많은 행을 한 번에 출력하기 전에 구조를 살펴볼 때 사용한다.
-SELECT TOP (10) * FROM (스키마명).(테이블명);
+SELECT TOP (10) * FROM <스키마명>.<테이블명>;
 
 -- 확인한 컬럼 중 필요한 값만 조회한다.
-SELECT (컬럼명1), (컬럼명2) FROM (스키마명).(테이블명);
+SELECT <컬럼명1>, <컬럼명2> FROM <스키마명>.<테이블명>;
 
 -- 특정 계정의 비밀번호 컬럼을 조회한다. 컬럼명은 실제 테이블 구조에 맞게 바꿔야 한다.
-SELECT (비밀번호컬럼명) FROM (스키마명).(테이블명) WHERE (계정명컬럼명) = '(계정명)';
+SELECT <비밀번호컬럼명> FROM <스키마명>.<테이블명> WHERE <계정명컬럼명> = '<계정명>';
 
 -- 특정 계정의 행이 존재하는지만 확인한다.
 SELECT CASE
-    WHEN EXISTS (SELECT 1 FROM (스키마명).(테이블명) WHERE (계정명컬럼명) = '(계정명)')
+    WHEN EXISTS (SELECT 1 FROM <스키마명>.<테이블명> WHERE <계정명컬럼명> = '<계정명>')
     THEN N'있음'
     ELSE N'없음'
 END AS 계정존재여부;
@@ -216,7 +216,6 @@ SELECT name FROM sys.servers WHERE is_linked = 1;
 계정 권한에 따라 로그인 목록의 일부만 보일 수 있다. 연결된 서버가 보이면 그 서버에서 어떤 계정으로 쿼리가 실행되는지 따로 확인한다.
 
 ---
-
 ## 4. SQL 내부 권한상승 — sysadmin 아니어도 sysadmin 되기
 
 `IS_SRVROLEMEMBER('sysadmin')`이 0으로 나와도 포기하지 말 것. sysadmin으로 승격할 수 있는 SQL 자체 경로가 두 가지 있다.
