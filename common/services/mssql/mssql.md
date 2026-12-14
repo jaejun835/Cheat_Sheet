@@ -147,6 +147,8 @@ SELECT CASE
     THEN N'있음'
     ELSE N'없음'
 END AS 계정존재여부;```
+
+```
 ---
 
 ## 4. SQL 내부 권한상승 — sysadmin 아니어도 sysadmin 되기
