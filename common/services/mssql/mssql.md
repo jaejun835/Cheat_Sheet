@@ -93,143 +93,127 @@ nxc mssql <IP> -u john -H <NTLM> -d CORP
 
 ## 3. 기본 명령어 (정찰)
 
-SQL Server에 접속한 뒤 현재 계정과 권한을 확인하고, 데이터베이스 → 테이블 → 컬럼 → 데이터 순서로 탐색한다.
+Kali의 MSSQL 클라이언트와 Windows의 SQL 쿼리 창에서 아래 SQL 문장은 동일하게 사용한다. `sqlcmd`의 대화형 화면에서는 입력한 쿼리를 실행하려면 다음 줄에 `GO`를 입력한다. `GO`는 SQL 문장이 아니라 클라이언트의 실행 명령이다.
 
-아래는 SQL 쿼리이므로 `sqlcmd`, `sqsh`, `impacket-mssqlclient`, SQL Server GUI에서 사용할 수 있다. `sqlcmd` 대화형 화면에서는 쿼리를 입력한 다음 줄에 `GO`를 입력해야 실행된다. `GO`는 SQL 쿼리가 아니라 `sqlcmd`의 배치 실행 명령이다.
+아래 명령어에서 `(데이터베이스명)`, `(테이블명)`처럼 한글이 들어간 괄호는 직접 확인한 값으로 바꿔 입력한다. SQL 문법의 괄호인 `TOP (10)` 등은 그대로 둔다.
 
-### 현재 연결과 권한 확인
+### 현재 접속 상태와 권한
 
 ```sql
--- SQL Server 버전 확인
+-- SQL Server의 버전을 확인한다. AS version은 결과 컬럼에 이름을 붙인 형태다.
 SELECT @@VERSION;
+SELECT @@VERSION AS version;
 
--- 현재 선택된 데이터베이스 확인
-SELECT DB_NAME();
-
--- 현재 SQL Server 로그인 이름 확인
+-- 현재 접속한 SQL Server 로그인 이름을 확인한다.
 SELECT SYSTEM_USER;
+SELECT SYSTEM_USER AS login_name;
 
--- 현재 데이터베이스에서의 사용자 이름 확인
--- 로그인 이름과 데이터베이스 사용자 이름은 다를 수 있다
+-- 현재 데이터베이스 안에서 사용되는 사용자 이름을 확인한다. 로그인 이름과 다를 수 있다.
 SELECT USER_NAME();
 
--- 처음 접속할 때 사용한 로그인 확인
--- EXECUTE AS로 다른 계정을 가장한 뒤에도 원래 로그인 이름을 확인할 수 있다
+-- EXECUTE AS로 다른 로그인을 가장했어도 최초 접속에 사용한 로그인 이름을 확인한다.
 SELECT ORIGINAL_LOGIN();
 
--- 현재 로그인에 sysadmin 서버 역할이 있는지 확인: 1 = 있음, 0 = 없음
+-- 현재 선택된 데이터베이스 이름을 확인한다.
+SELECT DB_NAME();
+
+-- 현재 로그인에 sysadmin 서버 역할이 있는지 확인한다. 1은 있음, 0은 없음이다.
 SELECT IS_SRVROLEMEMBER('sysadmin');
 
--- SQL Server 서비스 이름과 실행 계정 확인
--- 서버 설정 조회 권한이 없으면 실패할 수 있다
+-- SQL Server 서비스가 Windows에서 어떤 계정으로 실행되는지 확인한다.
+-- 서버 정보 조회 권한이 없으면 오류가 나올 수 있다.
 SELECT servicename, service_account FROM sys.dm_server_services;
 ```
 
-`SYSTEM_USER`는 현재 로그인 컨텍스트를, `USER_NAME()`은 현재 데이터베이스의 사용자 이름을 보여준다. `EXECUTE AS`를 사용했다면 `ORIGINAL_LOGIN()`으로 처음 접속한 계정을 확인한다. `sys.dm_server_services` 조회에는 SQL Server 버전에 따른 서버 수준 권한이 필요하다.
-
-### 데이터베이스 목록과 선택
+### 데이터베이스 목록과 접근 여부
 
 ```sql
--- 현재 권한으로 확인할 수 있는 데이터베이스 이름
+-- 현재 계정에 이름이 보이는 데이터베이스를 나열한다. 이름이 보인다고 내부에 접근할 수 있는 것은 아니다.
 SELECT name FROM sys.databases;
 
--- 데이터베이스 이름과 크기 확인 (권한에 따라 안보일 수 있음)
-EXEC sp_databases; 
+-- 데이터베이스 이름과 크기를 나열하는 저장 프로시저를 실행한다.
+-- 추가 서버 권한과 각 데이터베이스에 대한 접근 권한이 없으면 결과가 비거나 오류가 날 수 있다.
+EXEC sp_databases;
 
--- 서버의 데이터베이스 이름들을 조회 (오래된 호환용 명령어)
+-- 이전 SQL Server 버전과의 호환을 위해 남아 있는 sysdatabases 뷰에서 이름만 읽는다.
+-- 새 쿼리를 작성할 때는 위의 sys.databases를 우선 사용한다.
 SELECT name FROM master.dbo.sysdatabases;
 
--- 조사할 데이터베이스로 이동
-USE <DATABASE>;
+-- 특정 데이터베이스에 접근 가능한지 확인한다. 1은 가능, 0은 불가능, NULL은 존재하지 않거나 상태를 확인할 수 없음을 뜻한다.
+SELECT HAS_DBACCESS('(데이터베이스명)');
 
--- 이동했는지 확인
+-- 조사할 데이터베이스로 이동한다. 접근 권한이 없으면 실패한다.
+USE (데이터베이스명);
+
+-- 이동한 뒤 현재 데이터베이스를 다시 확인한다.
 SELECT DB_NAME();
 ```
 
-목록에 나타나는 데이터베이스는 계정의 조회 권한에 따라 달라질 수 있다. `USE`가 실패하면 해당 데이터베이스에 접근할 권한이 있는지 확인한다.
-
-### 테이블과 컬럼 확인
+### 테이블과 컬럼 찾기
 
 ```sql
--- 현재 선택된 데이터베이스에서 접근 가능한 테이블과 뷰 이름
-SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES;
+-- 현재 선택된 데이터베이스에서 조회 권한이 있는 테이블과 뷰의 이름을 확인한다.
+SELECT table_name FROM information_schema.tables;
 
--- 스키마와 종류까지 함께 확인
--- TABLE_TYPE은 BASE TABLE 또는 VIEW로 표시된다
-SELECT TABLE_SCHEMA, TABLE_NAME, TABLE_TYPE
-FROM INFORMATION_SCHEMA.TABLES;
+-- 테이블이 속한 스키마와 종류(BASE TABLE 또는 VIEW)를 함께 확인한다.
+SELECT TABLE_SCHEMA, TABLE_NAME, TABLE_TYPE FROM INFORMATION_SCHEMA.TABLES;
 
--- 실제 테이블만 확인
-SELECT TABLE_SCHEMA, TABLE_NAME
-FROM INFORMATION_SCHEMA.TABLES
-WHERE TABLE_TYPE = 'BASE TABLE';
-
--- 특정 데이터베이스에서 테이블의 전체 이름 확인
+-- 특정 데이터베이스에서 같은 이름의 테이블을 찾아 전체 경로를 확인한다.
 SELECT TABLE_CATALOG + '.' + TABLE_SCHEMA + '.' + TABLE_NAME AS full_name
-FROM <DATABASE>.INFORMATION_SCHEMA.TABLES
-WHERE TABLE_NAME = '<TABLE>';
+FROM (데이터베이스명).INFORMATION_SCHEMA.TABLES
+WHERE TABLE_NAME = '(테이블명)';
 
--- 조사할 테이블의 컬럼 이름과 자료형 확인
+-- 특정 테이블의 컬럼 이름과 자료형을 확인한다.
 SELECT COLUMN_NAME, DATA_TYPE
 FROM INFORMATION_SCHEMA.COLUMNS
-WHERE TABLE_SCHEMA = '<SCHEMA>'
-  AND TABLE_NAME = '<TABLE>';
+WHERE TABLE_SCHEMA = '(스키마명)' AND TABLE_NAME = '(테이블명)';
 
--- 테이블 구조를 다른 방식으로 확인
-EXEC sp_help '<SCHEMA>.<TABLE>';
+-- 특정 테이블의 구조와 컬럼 정보를 확인하는 다른 방법이다.
+EXEC sp_help '(스키마명).(테이블명)';
 ```
 
-테이블 이름만으로 조회하지 말고 `TABLE_SCHEMA`도 확인한다. 같은 이름의 테이블이 서로 다른 스키마에 존재할 수 있다.
+같은 테이블 이름이 여러 스키마에 있을 수 있으므로 데이터 조회 전 `TABLE_SCHEMA`도 확인한다.
 
-### 데이터 확인
+### 테이블 데이터 확인
 
 ```sql
--- 처음 10개 행을 보고 데이터 구조 확인
-SELECT TOP (10) * FROM <SCHEMA>.<TABLE>;
+-- 특정 테이블의 처음 10개 행을 확인한다. 많은 행을 한 번에 출력하기 전에 구조를 살펴볼 때 사용한다.
+SELECT TOP (10) * FROM (스키마명).(테이블명);
 
--- 필요한 컬럼만 조회
-SELECT <COLUMN_1>, <COLUMN_2>
-FROM <SCHEMA>.<TABLE>;
+-- 확인한 컬럼 중 필요한 값만 조회한다.
+SELECT (컬럼명1), (컬럼명2) FROM (스키마명).(테이블명);
 
--- 특정 사용자의 행 조회
--- 실제 테이블에서 확인한 컬럼 이름으로 바꿔 입력
-SELECT <PASSWORD_COLUMN>
-FROM <SCHEMA>.<TABLE>
-WHERE <USERNAME_COLUMN> = '<USER>';
+-- 특정 계정의 비밀번호 컬럼을 조회한다. 컬럼명은 실제 테이블 구조에 맞게 바꿔야 한다.
+SELECT (비밀번호컬럼명) FROM (스키마명).(테이블명) WHERE (계정명컬럼명) = '(계정명)';
 
--- 특정 사용자의 행이 존재하는지만 확인
+-- 특정 계정의 행이 존재하는지만 확인한다.
 SELECT CASE
-    WHEN EXISTS (
-        SELECT 1
-        FROM <SCHEMA>.<TABLE>
-        WHERE <USERNAME_COLUMN> = '<USER>'
-    )
+    WHEN EXISTS (SELECT 1 FROM (스키마명).(테이블명) WHERE (계정명컬럼명) = '(계정명)')
     THEN N'있음'
     ELSE N'없음'
 END AS 계정존재여부;
 ```
 
-`password`, `name` 같은 컬럼 이름을 미리 가정하지 않는다. 컬럼 목록을 확인한 다음 실제 이름을 쿼리에 넣는다.
+`name`, `password` 같은 컬럼명은 모든 데이터베이스에 공통으로 존재하지 않는다. 컬럼 목록을 먼저 확인하고 실제 이름을 입력한다.
 
-### 로그인, 서비스 및 연결된 서버 확인
+### 로그인 계정과 연결된 서버
 
 ```sql
--- SQL Server 인증으로 사용하는 로그인 이름 확인
+-- SQL Server 인증에 사용하는 로그인 이름을 조회한다.
 SELECT name FROM sys.server_principals WHERE type_desc = 'SQL_LOGIN';
 
--- SQL 로그인과 Windows 로그인 등 로그인 종류 확인
+-- SQL 로그인과 Windows 로그인 등의 이름과 종류를 함께 조회한다.
 SELECT name, type_desc FROM sys.server_principals;
 
--- SQL 로그인 해시 조회
--- 높은 서버 권한이 필요하며, 결과는 평문 비밀번호가 아니다
+-- SQL 로그인에 저장된 비밀번호 해시를 조회한다. 평문 비밀번호가 아니며 높은 서버 권한이 필요하다.
 SELECT name, password_hash FROM sys.sql_logins;
 
--- 연결된 서버 목록 확인
+-- 연결된 서버를 확인한다. 다른 SQL Server로 이동할 수 있는 경로를 찾을 때 사용한다.
 EXEC sp_linkedservers;
 SELECT name FROM sys.servers WHERE is_linked = 1;
 ```
 
-로그인 목록은 계정의 메타데이터 조회 권한에 따라 일부만 보일 수 있다. `sys.sql_logins.password_hash`를 읽으려면 높은 서버 권한이 필요하다. 연결된 서버가 보이면 해당 서버에서 어떤 계정과 권한으로 쿼리가 실행되는지 별도로 확인한다.
+계정 권한에 따라 로그인 목록의 일부만 보일 수 있다. 연결된 서버가 보이면 그 서버에서 어떤 계정으로 쿼리가 실행되는지 따로 확인한다.
 
 ---
 
