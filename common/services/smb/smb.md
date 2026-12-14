@@ -167,7 +167,27 @@ nxc smb <IP> -u users.txt -p '<비밀번호>' --continue-on-success
 hydra -C user_pass.list smb://<IP> # 위와 같이 smb2 옵션 사용 가능
 
 ```
+### 로컬 계정과 도메인 계정 인증
 
+로컬 계정은 대상 컴퓨터가 관리하고, 도메인 계정은 도메인에서 관리한다. 같은 사용자 이름이라도 소속이 다르면 별개의 계정이므로 인증할 소속을 구분해야 한다.
+
+```bash
+# 인증 전 서버 이름과 도메인 정보 확인
+nxc smb <IP>
+
+# 서버가 알려준 도메인 정보를 기본값으로 사용
+nxc smb <IP> -u <USER> -p '<PASSWORD>'
+
+# 대상 컴퓨터의 로컬 계정으로 인증
+nxc smb <IP> -u <USER> -p '<PASSWORD>' --local-auth
+
+# 지정한 도메인의 계정으로 인증
+nxc smb <IP> -u <USER> -p '<PASSWORD>' -d <DOMAIN>
+```
+
+`nxc smb <IP>` 출력에서 `name:`은 서버 이름이고 `domain:`은 서버가 알려준 도메인 정보다. `domain:`에 도메인 이름이 보이면 도메인 환경인지 확인하고, 비어 있거나 `WORKGROUP`이면 로컬 인증부터 고려한다. 이 출력만으로 특정 사용자의 계정 소속까지 확정할 수는 없다. `Null Auth:True`는 익명 접속 가능 여부이며 계정 소속을 뜻하지 않는다.
+
+계정을 어디서 얻었는지 확인해 인증 방식을 선택한다. 소속을 알 수 없다면 한 방식의 결과를 확인한 뒤 다른 방식으로 재시도한다. 비밀번호 목록 전체를 무조건 두 번 시도하지 않는다. `--local-auth`는 권한 상승 옵션이 아니다.
 ---
 
 ## 5. EternalBlue — MS17-010 (CVE-2017-0144)
