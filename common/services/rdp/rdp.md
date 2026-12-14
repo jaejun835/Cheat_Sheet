@@ -108,7 +108,8 @@ searchsploit DejaBlue
 ```bash
 # Restricted Admin Mode 활성화 확인 (피해자에서)
 reg query "HKLM\System\CurrentControlSet\Control\Lsa" /v DisableRestrictedAdmin
-# 값이 0 또는 키 없음 = 활성화됨
+# 값이 0이면 Restricted Admin Mode 허용, 1이면 비활성화
+# 키가 없으면 활성화된 것으로 단정하지 말 것 (Windows 버전·설정에 따라 다름)
 
 # 비활성화 상태면 활성화 (관리자 권한 필요)
 reg add "HKLM\System\CurrentControlSet\Control\Lsa" /v DisableRestrictedAdmin /t REG_DWORD /d 0
