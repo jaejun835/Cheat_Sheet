@@ -105,6 +105,11 @@ searchsploit DejaBlue
 
 ## 6. Pass-the-Hash (Restricted Admin Mode)
 
+Restricted Admin은 관리자가 RDP로 접속할 때 재사용 가능한 자격증명이 대상 컴퓨터에 남지 않도록 만든 기능이다
+하지만 이 방식에서는 일반적인 RDP에서 불가능한 NT 해시 로그인이 가능하다 
+따라서 공격자가 대상 컴퓨터의 관리자 계정 NT 해시를 이미 알고 있다면, 비밀번호를 몰라도 RDP 접속을 시도할 수 있다
+(인증 검사를 건너뛰는 것은 아니며, 비밀번호 대신 해시를 인증 수단으로 사용하는 것이다)
+
 ```bash
 # Restricted Admin Mode 활성화 확인 (피해자에서)
 reg query "HKLM\System\CurrentControlSet\Control\Lsa" /v DisableRestrictedAdmin
